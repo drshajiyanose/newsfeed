@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' https: data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a1322">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="News">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="app.css">
+  <title>News</title>
+</head>
+<body>
+  <section id="locked" hidden>
+    <h1>News</h1>
+    <form id="unlock">
+      <label>Passphrase <input type="password" name="pass" autocomplete="current-password" required></label>
+      <button>Open</button>
+    </form>
+    <p class="note" id="lockNote" role="status"></p>
+  </section>
+  <div id="app" hidden>
+    <header class="bar">
+      <h1>News</h1>
+      <button type="button" id="refresh">Refresh</button>
+      <nav id="views" aria-label="Topics"></nav>
+    </header>
+    <main>
+      <h2 id="title"></h2>
+      <p class="note" id="status" role="status"></p>
+      <div id="outside" class="chips"></div>
+      <div id="stories"></div>
+      <button type="button" id="more" hidden>Show more</button>
+      <footer>
+        <details><summary>Sources not working</summary><ul id="failed"></ul></details>
+        <button type="button" id="lock">Forget this phone</button>
+      </footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
