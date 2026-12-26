@@ -18,7 +18,8 @@
   <section id="locked" hidden>
     <h1>News</h1>
     <form id="unlock">
-      <label>Passphrase <input type="password" name="pass" autocomplete="current-password" required></label>
+      <label>Passphrase <input type="password" name="pass" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+      <label class="show"><input type="checkbox" id="show"> Show what I type</label>
       <button>Open</button>
     </form>
     <p class="note" id="lockNote" role="status"></p>
@@ -26,7 +27,6 @@
   <div id="app" hidden>
     <header class="bar">
       <h1>News</h1>
-      <button type="button" id="refresh">Refresh</button>
       <nav id="views" aria-label="Topics"></nav>
     </header>
     <main>

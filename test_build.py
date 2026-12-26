@@ -60,6 +60,9 @@ class Build(unittest.TestCase):
         with self.assertRaises(ValueError):
             build.lock({"a": 1}, "short", "me/news-phone")
 
+    def test_stray_space_or_new_line_in_the_secret(self):
+        self.assertEqual(opened(build.lock({"a": 1}, f"  {PASS}\r\n", "me/x"), PASS), {"a": 1})
+
     def test_same_salt_new_iv(self):
         a, b = build.lock({}, PASS, "me/x"), build.lock({}, PASS, "me/x")
         self.assertEqual(a["salt"], b["salt"])

@@ -16,6 +16,7 @@ import shutil
 import sys
 import tempfile
 import time
+import unicodedata
 from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -49,9 +50,15 @@ def collect(topics_text: str, get=fetch) -> dict:
             "sources": len(state["sources"]), "failed": [f"{s['name']}: {s['error']}" for s in state["sources"] if s["error"]]}
 
 
+def clean(passphrase: str) -> str:
+    """A pasted secret often ends with a space or a new line that you can't see; the phone does the same tidying."""
+    return unicodedata.normalize("NFC", passphrase).strip()
+
+
 def lock(payload: dict, passphrase: str, repository: str) -> dict:
     """AES-256-GCM with a key made from your passphrase (PBKDF2). The salt is fixed per repository, so the phone
     keeps working from build to build; the IV is new every time."""
+    passphrase = clean(passphrase)
     if len(passphrase) < MIN_PASSPHRASE:
         raise ValueError(f"The passphrase must be at least {MIN_PASSPHRASE} characters.")
     salt = hashlib.sha256(f"news-phone:{repository.lower()}".encode()).digest()[:16]
@@ -59,10 +66,11 @@ def lock(payload: dict, passphrase: str, repository: str) -> dict:
     iv = os.urandom(12)
     data = AESGCM(key).encrypt(iv, gzip.compress(json.dumps(payload, ensure_ascii=False).encode()), None)
     b64 = lambda b: base64.b64encode(b).decode()
-    return {"v": 1, "iterations": ITERATIONS, "salt": b64(salt), "iv": b64(iv), "data": b64(data)}
+    return {"v": 1, "built": int(time.time()), "iterations": ITERATIONS, "salt": b64(salt), "iv": b64(iv), "data": b64(data)}
 
 
 def build(out: Path, topics_text: str, passphrase: str, repository: str, get=fetch) -> dict:
+    passphrase = clean(passphrase)
     if len(passphrase) < MIN_PASSPHRASE:
         raise ValueError(f"The passphrase must be at least {MIN_PASSPHRASE} characters.")
     payload = collect(topics_text, get)

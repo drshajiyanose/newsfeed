@@ -20,7 +20,7 @@ function db(mode, fn) {
 }
 const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 async function makeKey(pass, box) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFC").trim()), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(box.salt), iterations: box.iterations },
     base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
 }
@@ -144,16 +144,24 @@ async function load() {
 $("unlock").addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target;
-  $("lockNote").textContent = "Opening…";
-  try {
-    const box = await fetchBox(), key = await makeKey(form.elements.pass.value, box), d = await unlock(key, box);
-    try { await db("readwrite", (s) => s.put(key, "key")); } catch { /* private browsing: ask again next time */ }
-    form.reset();
-    opened(d);
-  } catch { $("lockNote").textContent = "That didn't open it. Check the passphrase."; }
+  const say = (t) => ($("lockNote").textContent = t);
+  if (!window.crypto?.subtle || !window.DecompressionStream) return say("This browser is too old to open it. Update the phone, or try Chrome or Safari.");
+  say("Opening…");
+  let box, key, d;
+  try { box = await fetchBox(); } catch { return say("Couldn't get the news file. Check your connection, and that the News run on GitHub is green."); }
+  try { key = await makeKey(form.elements.pass.value, box); d = await unlock(key, box); }
+  catch (err) {
+    return say(err.name === "OperationError"
+      ? `That passphrase doesn't match the news file made ${new Date(box.built * 1000).toLocaleString()}. If you changed the secret after that, run the workflow again.`
+      : `Couldn't open the news file (${err.name}).`);
+  }
+  try { await db("readwrite", (s) => s.put(key, "key")); } catch { /* private browsing: ask again next time */ }
+  form.reset();
+  form.elements.pass.type = "password";
+  opened(d);
 });
+$("show").addEventListener("change", (e) => { $("unlock").elements.pass.type = e.target.checked ? "text" : "password"; });
 $("more").addEventListener("click", () => { shown += PAGE; draw(); });
-$("refresh").addEventListener("click", load);
 $("lock").addEventListener("click", async () => {
   if (!confirm("This removes your passphrase, saved stories and ratings from this phone. Continue?")) return;
   try { await db("readwrite", (s) => s.clear()); } catch { /* nothing kept */ }
