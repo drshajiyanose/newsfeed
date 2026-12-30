@@ -27,7 +27,10 @@
   <div id="app" hidden>
     <header class="bar">
       <h1>News</h1>
-      <nav id="views" aria-label="Topics"></nav>
+      <button type="button" id="mine">My topics</button>
+      <input type="search" id="q" placeholder="Search stories" aria-label="Search stories" autocomplete="off" enterkeyhint="search">
+      <nav id="views" aria-label="Sections"></nav>
+      <nav id="sub" aria-label="Topics" hidden></nav>
     </header>
     <main>
       <h2 id="title"></h2>
