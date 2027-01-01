@@ -31,8 +31,18 @@ Do not add your topics.toml to this repository.
   repository. Actions > News > Enable.
 - **Change passphrase:** update the secret, run the workflow, type the new one on the phone.
 
+## Passphrase not accepted
+- Check capitals and spaces between words ("Show what I type").
+- Update the `NEWS_PASSPHRASE` secret, run the workflow, wait for green, reload the phone page.
+
+## In the app
+- Tabs are grouped: tap a group, then a topic.
+- **New**: stories that were not there at your last visit (30 minutes away starts a new visit).
+- **Search** looks through the stories now in the app and your saved ones.
+- **My topics**: hide topics or move them within a group. Kept on the phone.
+
 ## Limits
-- News is as fresh as the last run. "Refresh" fetches the latest run, it does not collect again.
+- News is as fresh as the last run. The app picks up the latest run when you open it or switch back to it.
 - Ranking is simpler than on the PC (no local AI model): newest first, adjusted by your ratings.
 - Ratings do not sync with the desktop feed.
 
